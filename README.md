@@ -22,6 +22,19 @@ Open the project in Android Studio with JDK 21 or run with `JAVA_HOME` pointing 
 
 Install `app/build/outputs/apk/debug/app-debug.apk`, open FuckScroll, choose apps and a daily limit, then enable **Usage access** and **FuckScroll blocker** in Android Settings. Return to the app and confirm both cards show as enabled.
 
+## Download from GitHub
+
+The **Android CI** workflow runs on pushes to `main`, pull requests, and version tags. Each run uploads a debug APK artifact, available for 30 days from the workflow run under **Actions → Android CI → Artifacts**.
+
+To publish a durable APK download on the repository's **Releases** page, push a version tag, for example:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow runs the tests and lint first, then attaches `app-debug.apk` to the matching GitHub Release. This is a debug-signed APK intended for personal sideloading, not a Play Store production build.
+
 ## Privacy and permissions
 
 Usage access and Accessibility are sensitive. Before their Settings actions, the app explains that it reads the selected package names, aggregate daily use and foreground-package window events to enforce local limits. Usage data and the selected package list are kept in app-private SharedPreferences. The service does not inspect window text or take screenshots. It must be explicitly enabled by the user. This prototype is intended for private sideloading; re-check current Google Play policies before any public distribution.
