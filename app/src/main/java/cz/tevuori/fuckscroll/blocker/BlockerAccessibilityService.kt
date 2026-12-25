@@ -8,11 +8,14 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.text.InputType
 import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -29,6 +32,7 @@ class BlockerAccessibilityService : AccessibilityService() {
     private var windowManager: WindowManager? = null
     private var blockerView: View? = null
     private var foregroundPackage: String? = null
+    private var passCountdownRunnable: Runnable? = null
 
     private val monitorForeground = object : Runnable {
         override fun run() {
@@ -142,11 +146,24 @@ class BlockerAccessibilityService : AccessibilityService() {
             setHintTextColor(Color.rgb(150, 160, 177))
             setTextColor(Color.WHITE)
             textSize = 16f
+            inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+                InputType.TYPE_TEXT_FLAG_MULTI_LINE
             minLines = 2
             maxLines = 4
             gravity = Gravity.TOP
+            isFocusable = true
+            isFocusableInTouchMode = true
+            showSoftInputOnFocus = true
             setPadding(dp(14), dp(12), dp(14), dp(12))
             background = roundedBackground(Color.rgb(29, 39, 55), 12)
+            setOnClickListener {
+                requestFocus()
+                post {
+                    (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
+                        .showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
         }
         content.addView(reason, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -163,14 +180,16 @@ class BlockerAccessibilityService : AccessibilityService() {
             }
         }, matchWidth())
 
-        content.addView(Button(context).apply {
+        val passButton = Button(context).apply {
             text = getString(R.string.check_in_pass)
             setOnClickListener {
                 val activePackage = foregroundPackage ?: return@setOnClickListener
-                settings.grantPass(activePackage, System.currentTimeMillis() + PASS_DURATION_MILLIS)
-                removeBlocker()
+                if (passCountdownRunnable == null) {
+                    startPassCountdown(activePackage, this, content)
+                }
             }
-        }, LinearLayout.LayoutParams(
+        }
+        content.addView(passButton, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply {
@@ -195,7 +214,45 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun startPassCountdown(activePackage: String, button: Button, overlay: View) {
+        val deadline = SystemClock.elapsedRealtime() + PASS_WAIT_MILLIS
+        val countdown = object : Runnable {
+            override fun run() {
+                if (blockerView !== overlay) {
+                    passCountdownRunnable = null
+                    return
+                }
+                if (foregroundPackage != activePackage) {
+                    passCountdownRunnable = null
+                    button.isEnabled = true
+                    button.text = getString(R.string.check_in_pass)
+                    return
+                }
+
+                val remainingMillis = deadline - SystemClock.elapsedRealtime()
+                val remainingSeconds = ((remainingMillis + 999) / 1_000).toInt()
+                if (remainingSeconds <= 0) {
+                    passCountdownRunnable = null
+                    settings.grantPass(
+                        activePackage,
+                        System.currentTimeMillis() + PASS_DURATION_MILLIS,
+                    )
+                    removeBlocker()
+                    return
+                }
+
+                button.isEnabled = false
+                button.text = getString(R.string.check_in_waiting, remainingSeconds)
+                handler.postDelayed(this, minOf(1_000L, remainingMillis))
+            }
+        }
+        passCountdownRunnable = countdown
+        countdown.run()
+    }
+
     private fun removeBlocker() {
+        passCountdownRunnable?.let(handler::removeCallbacks)
+        passCountdownRunnable = null
         val view = blockerView ?: return
         blockerView = null
         try {
@@ -221,6 +278,7 @@ class BlockerAccessibilityService : AccessibilityService() {
     companion object {
         private const val TAG = "FuckScrollBlocker"
         private const val CHECK_INTERVAL_MILLIS = 5_000L
+        private const val PASS_WAIT_MILLIS = 30_000L
         private const val PASS_DURATION_MILLIS = 10 * 60_000L
     }
 }
