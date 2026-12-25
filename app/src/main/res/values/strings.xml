@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">FuckScroll</string>
+    <string name="accessibility_service_name">FuckScroll blocker</string>
+    <string name="accessibility_service_description">Receives app-window change events so FuckScroll can identify the current app and enforce limits only for apps you select. It does not read screen text or send usage data anywhere.</string>
+    <string name="check_in_label">CHECK IN</string>
+    <string name="check_in_question">Co chceš právě teď udělat?</string>
+    <string name="check_in_message">Denní limit pro tuhle skupinu aplikací už vypršel. Udělej krátkou pauzu a rozhodni se vědomě.</string>
+    <string name="check_in_reason_hint">Co je důvodem pro další čas?</string>
+    <string name="check_in_hold">Počkat — zpět k učení</string>
+    <string name="check_in_pass">Pokračovat dalších 10 minut</string>
+</resources>
