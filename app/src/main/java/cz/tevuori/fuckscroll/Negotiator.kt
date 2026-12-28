@@ -29,17 +29,18 @@ object Negotiator {
     const val MAX_REQUEST_MINUTES = 60
     const val DAILY_EXTRA_CAP_MINUTES = 60
 
-    private const val MIN_REASON_CHARS = 12
-    private const val MIN_REASON_WORDS = 3
+    private const val MIN_REASON_CHARS = 10
+    private const val MIN_REASON_WORDS = 2
     private const val FIRST_CEILING_MINUTES = 20
     private const val MIN_CEILING_MINUTES = 3
     private const val BASE_WAIT_SECONDS = 15
-    private const val WAIT_PER_ATTEMPT_SECONDS = 15
+    private const val WAIT_PER_ATTEMPT_SECONDS = 3
     private const val WAIT_PER_MINUTE_SECONDS = 1
+    private const val WAIT_PER_GRANT_SECONDS = 20
     private const val MAX_WAIT_SECONDS = 120
 
     private val purposeStems = listOf(
-        "zprav", "odpov", "napsat", "napis", "poslat", "odeslat", "skol", "prace", "praci", "ukol",
+        "zprav", "odpov", "psat", "odeps", "napis", "chat", "messag", "poslat", "odeslat", "skol", "prace", "praci", "ukol",
         "domluv", "koupit", "nakup", "objedn", "zaplat", "platb", "najit", "vyhledat", "zavolat",
         "kontakt", "rodin", "mamk", "tatk", "kamarad", "termin", "schuz", "sraz", "udalost", "skupin",
         "info", "potrebuj", "musim", "fotk", "adres", "lekc", "zkousk", "rozvrh",
@@ -93,6 +94,7 @@ object Negotiator {
             .coerceAtLeast(MIN_REQUEST_MINUTES)
         val waitSeconds = (
             BASE_WAIT_SECONDS +
+                WAIT_PER_GRANT_SECONDS * request.grantsToday +
                 WAIT_PER_ATTEMPT_SECONDS * request.attemptsToday +
                 WAIT_PER_MINUTE_SECONDS * offered
             ).coerceAtMost(MAX_WAIT_SECONDS)

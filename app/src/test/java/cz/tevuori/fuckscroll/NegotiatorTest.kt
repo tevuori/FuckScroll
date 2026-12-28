@@ -32,6 +32,11 @@ class NegotiatorTest {
     }
 
     @Test
+    fun acceptsShortConcreteReason() {
+        assertTrue(Negotiator.evaluate(request("Odepsat kamarádovi")) is NegotiationResult.Offer)
+    }
+
+    @Test
     fun offersLessAfterPreviousGrants() {
         val reason = "Potřebuju najít adresu restaurace ve skupině"
         val first = Negotiator.evaluate(request(reason, minutes = 30)) as NegotiationResult.Offer
