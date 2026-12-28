@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
     private var selectedPackages by mutableStateOf<Set<String>>(emptySet())
     private var dailyLimitMinutes by mutableIntStateOf(AppSettings.DEFAULT_DAILY_LIMIT_MINUTES)
     private var dailyLimitInput by mutableStateOf(AppSettings.DEFAULT_DAILY_LIMIT_MINUTES.toString())
+    private var negotiationStats by mutableStateOf(NegotiationStats())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -119,6 +120,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refreshUsage() {
+        negotiationStats = settings.negotiationStats()
         if (!usageAccessEnabled) {
             usageMillis = null
             return
@@ -195,6 +197,26 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text("Dnešní vyjednávání", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Navíc ${negotiationStats.extraMinutes} z ${Negotiator.DAILY_EXTRA_CAP_MINUTES} min " +
+                            "· pokusů ${negotiationStats.attempts}",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (negotiationStats.log.isEmpty()) {
+                        Text("Zatím sis dnes nic nepřidal.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    negotiationStats.log.forEach { entry ->
+                        Text(entry, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+
             PermissionCard(
                 title = "Přístup k používání aplikací",
                 description = if (usageAccessEnabled) {
@@ -247,7 +269,9 @@ class MainActivity : ComponentActivity() {
             }
 
             Text(
-                "Check In: pokud vyčerpáš limit, můžeš zvolit „Počkat — zpět k učení“ nebo si vědomě dát 10 minut navíc. AI rozhodování zatím není připojené.",
+                "Check In: pokud vyčerpáš limit, můžeš se vrátit k učení, napsat důvod a vyjednat si pár minut " +
+                    "(čím víc žádostí, tím méně minut a delší čekání), nebo si dát rychlých 10 minut. " +
+                    "Vyjednávání běží offline podle jednoduchých pravidel, bez AI. Počítadlo se nuluje o půlnoci.",
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

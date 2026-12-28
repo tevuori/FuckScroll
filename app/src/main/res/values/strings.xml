@@ -6,7 +6,12 @@
     <string name="check_in_question">Co chceš právě teď udělat?</string>
     <string name="check_in_message">Denní limit pro tuhle skupinu aplikací už vypršel. Udělej krátkou pauzu a rozhodni se vědomě.</string>
     <string name="check_in_reason_hint">Co je důvodem pro další čas?</string>
+    <string name="check_in_minutes_hint">Kolik minut chceš?</string>
+    <string name="check_in_negotiate">Vyjednat čas</string>
+    <string name="check_in_accept">Přijmout %1$d min (čekání %2$d s)</string>
+    <string name="check_in_extra_today">Dnes už navíc: %1$d min.</string>
+    <string name="check_in_quick_pass_log">rychlých 10 minut</string>
     <string name="check_in_hold">Počkat — zpět k učení</string>
-    <string name="check_in_pass">Pokračovat dalších 10 minut</string>
+    <string name="check_in_pass">Rychle 10 minut bez důvodu (30 s)</string>
     <string name="check_in_waiting">Počkej ještě %1$d s…</string>
 </resources>
