@@ -42,7 +42,21 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Decode signing key
+        if: github.event_name != 'pull_request'
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/fuckscroll.keystore"
+            echo "FUCKSCROLL_KEYSTORE=$RUNNER_TEMP/fuckscroll.keystore" >> "$GITHUB_ENV"
+          fi
+
       - name: Run checks and build APK
+        env:
+          FUCKSCROLL_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          FUCKSCROLL_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          FUCKSCROLL_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew testDebugUnitTest lintDebug assembleDebug --no-daemon
 
       - name: Upload APK for this workflow run

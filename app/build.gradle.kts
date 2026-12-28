@@ -18,6 +18,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // A stable key keeps every published APK installable over the previous one.
+    val signingKeystore = System.getenv("FUCKSCROLL_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    signingConfigs {
+        if (signingKeystore != null) {
+            create("stable") {
+                storeFile = signingKeystore
+                storePassword = System.getenv("FUCKSCROLL_STORE_PASSWORD")
+                keyAlias = System.getenv("FUCKSCROLL_KEY_ALIAS")
+                keyPassword = System.getenv("FUCKSCROLL_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (signingKeystore != null) signingConfig = signingConfigs.getByName("stable")
+        }
+    }
+
     buildFeatures {
         compose = true
     }
