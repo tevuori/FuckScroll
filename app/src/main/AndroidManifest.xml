@@ -29,6 +29,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".blocker.CheckInActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="cz.tevuori.fuckscroll.checkin"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+
         <service
             android:name=".blocker.BlockerAccessibilityService"
             android:description="@string/accessibility_service_description"

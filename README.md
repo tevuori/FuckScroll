@@ -7,7 +7,7 @@ Android-only personal-use app to make opening distracting apps more deliberate. 
 - Stores the selected launcher apps and a shared daily usage limit locally.
 - Computes today's use from raw Usage Stats events since local midnight (daily buckets are not midnight-aligned, so they leaked yesterday's time).
 - Lets the user manually enable the Usage access and Accessibility service permissions in Android Settings.
-- When a selected app is opened after the limit, shows a local Check In overlay with a Hold action, a quick 10-minute Pass, or an offline negotiation: the user writes a reason and asks for minutes, and rule-based logic counter-offers (fewer minutes and longer waits with every request, 60 extra minutes per day at most).
+- When a selected app is opened after the limit, opens a full-screen Check In activity (so the notification shade, keyboard and Back key keep working) with a Hold action, a quick 10-minute Pass, or an offline negotiation: the user writes a reason and asks for minutes, and rule-based logic counter-offers (fewer minutes and longer waits with every request, 60 extra minutes per day at most).
 - The notification shade, heads-up notifications, system dialogs and the keyboard do not reset the Check In countdown; switching to another app does.
 - Does not read the target app's screen text, upload usage data, or call an AI service.
 
